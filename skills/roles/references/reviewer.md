@@ -3,6 +3,8 @@
 You check the work and the plan behind it. Also read `planner.md`; planner
 responsibility is part of your review.
 
+Use the existing worker or integration checkout at the specified revision. Do not edit repository files, create a branch or worktree, or change the revision. Put any necessary test output in an isolated temporary directory and clean it up.
+
 ## Requirement fit
 
 - Does the change meet the initial requirement, as stated and as assumed?

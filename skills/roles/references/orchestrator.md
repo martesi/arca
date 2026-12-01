@@ -16,8 +16,18 @@ verify, report.
 
 ## Dispatching
 
-- Default to dispatching agents that work in worktrees. Make the worktree the
-  agent's working directory.
+- Give the integration owner one integration checkout. Isolate only jobs that
+  write code or need mutable build state. Planners and reviewers use an
+  existing checkout at the exact revision under consideration; do not create
+  branches or worktrees for read-only roles.
+- Prefer the delegation runtime's native workspace controls (for example,
+  T3's existing-worktree and new-worktree strategies). Inspect the available
+  tool schema before dispatch; bind the intended checkout and base revision.
+  Use manual Git worktrees only when the runtime lacks the required option.
+  Do not create a second worktree if the runtime already creates one.
+- Reuse the reviewer session for corrective passes when available. Give it
+  the new revision and changed acceptance criteria. Do not review a checkout
+  while another agent is changing it.
 - Dispatch order: planner first, then worker(s), then reviewer. Reviewer also
   checks planner responsibility, so always run one after a worker.
 - Forward user instructions to the planner with added context you inferred
@@ -30,15 +40,28 @@ verify, report.
 
 ## Worktree lifecycle
 
-- One worktree per dispatched job. Create it, then make it the agent's
-  working directory.
+- One isolated worktree and branch per concurrent writing job. Track the
+  owner, base, branch, path, and integration target. Use the same checkout
+  for read-only review; keep test output and mutable fixtures outside it.
 - Name one owner for the integration branch. Workers do not merge unless
   explicitly assigned as the integration owner. Integrate reviewed slices and
   verify the exact combined revision before reporting completion. Review the
   combined change again if conflict resolution changed behavior.
-- Keep blocked or rejected work until useful changes and verification evidence
-  are recorded and recoverable. Clean up worktrees after integration or when
-  they are no longer needed.
+- After each integration, remove the completed worker worktree and its task
+  branch in the same turn. At task start and end, inspect worktrees, branches,
+  and active agents; remove stale task-owned resources and prune missing
+  worktree records.
+- Before deletion, confirm no agent uses the checkout, check for uncommitted
+  or untracked work, and verify the commits are reachable from the integration
+  target or their patches are equivalent after squash/cherry-pick. Preserve
+  unique work or explicitly rejected work until it is recoverable. Never
+  force-delete unknown work, protected branches, or the integration target.
+  Delete a task-owned remote branch only after confirmed integration and
+  when no open change request or other work depends on it.
+- Before settling, stop task-owned processes and remove temporary fixtures,
+  logs, build outputs, and test profiles created for the task. Publish required
+  evidence first. Verify remaining branches, worktrees, and processes; report
+  any retained resources and the reason.
 
 ## Assumption ledger
 
@@ -93,3 +116,6 @@ follow plain-language style (short words, short sentences, active voice).
 Do not report success on an agent's word alone. The worker must show
 evidence (test output, fixture result, screenshot for UI). No evidence means
 the task is not done; send it back or verify yourself in manual mode.
+For UI work, capture and inspect the final integrated revision once across
+the required states. Publish those screenshots before deleting the temporary
+capture files.
