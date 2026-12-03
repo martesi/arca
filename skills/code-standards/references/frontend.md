@@ -32,6 +32,13 @@ Load this reference only for React, browser, frontend, or UI work. Also load
   search the local codebase for an existing component first. If there is no
   exact local match, check the framework or component library's website,
   documentation, or catalog for one before writing a replacement.
+- Before changing a control built on an upstream UI provider, confirm the
+  installed version and compare the relevant upstream example or implementation
+  with the local wrapper. Identify which behavior comes from the primitive,
+  which comes from upstream example styling, and which comes from local code.
+- Verify the relevant states in the running UI before blaming or replacing the
+  provider. For selection indicators, check selected and unselected rows for
+  stable label alignment, and confirm keyboard and pointer selection still work.
 - Hand-write simple components only when neither the project nor its existing
   UI stack provides an exact match, and still compose them from existing
   project or framework primitives whenever practical.
