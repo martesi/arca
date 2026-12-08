@@ -97,3 +97,7 @@ Apply these rules to every language and framework.
   verify the combined change.
 - Time-limit temporary test probes and clean up their child processes when
   the probe exits or times out.
+- Remove one-off smoke tests and probes, including temporary fixtures and CI
+  steps, before merging the implementation. For example, remove a CI runner
+  setup probe once it verifies the setup. Keep a check only if it protects a
+  supported behavior or requirement on future changes.
