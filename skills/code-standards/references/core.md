@@ -47,6 +47,19 @@ Apply these rules to every language and framework.
 - When a meaningful failure path changes and a test seam exists, verify both the
   user-facing result and the developer-facing log or telemetry event.
 
+## UI localization
+
+- Route all app-owned UI text through the project's message catalog, including
+  labels, errors, tooltips, and accessible names. Map internal values to
+  localized labels. Keep stored and transmitted values stable across locales;
+  never display raw enum values or message keys as UI text.
+- Implement locale selection and fallback through the real app even when only
+  one locale ships. Use the default locale when a message is missing.
+- Keep a regression test that switches locale through the app's normal locale
+  path and verifies changed rendered text in at least one real UI flow. A
+  test-only or pseudo-locale is sufficient. Restore the original locale after
+  the test when it uses shared state.
+
 ## Readability
 
 - Make the meaningful flow readable from top to bottom.
