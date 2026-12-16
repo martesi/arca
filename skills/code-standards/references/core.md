@@ -34,9 +34,14 @@ Apply these rules to every language and framework.
 
 ## Observability
 
-- When a failure is shown to a user, provide a safe, actionable user-facing
-  message and developer-facing diagnostics. Do not silently swallow unexpected
-  failures.
+- If a user action cannot deliver its requested result, treat it as a failure
+  even when a degraded fallback is available. Notify the user what failed,
+  what the app used instead, and what they can do if known. Never report the
+  fallback as success. A normal preview, cache hit, or alternate path that
+  delivers the requested result is not a failure.
+- Log the failed attempt even if the fallback succeeds. Record the operation,
+  failing stage, original cause, relevant safe context, and fallback outcome
+  in the developer log. Keep internal diagnostics out of the user message.
 - Use the project's existing logging and telemetry conventions. Include a stable
   event or operation name, relevant non-sensitive context, and the original cause
   or stack when available. Never log secrets, credentials, tokens, or unnecessary
@@ -45,7 +50,7 @@ Apply these rules to every language and framework.
   appropriate diagnostic level when it is useful for development, without making
   normal validation noise look like an unexpected system failure.
 - When a meaningful failure path changes and a test seam exists, verify both the
-  user-facing result and the developer-facing log or telemetry event.
+  user notification and the developer log, including when a fallback is shown.
 
 ## UI localization
 
