@@ -32,6 +32,15 @@ Apply these rules to every language and framework.
 - Do not create one-purpose factories, managers, repositories, utility
   dumping grounds, or public APIs without a concrete need.
 
+## Validation
+
+- Check only fields and invariants needed for the operation's result,
+  correctness, security, or resource limits. Ignore unrelated fields and
+  metadata; they must not make otherwise usable input fail.
+- Validate relevant fields in their defined structure, not by matching text
+  in unrelated or opaque payloads. Test that irrelevant data is accepted and
+  invalid required data still fails.
+
 ## Observability
 
 - If a user action cannot deliver its requested result, treat it as a failure
